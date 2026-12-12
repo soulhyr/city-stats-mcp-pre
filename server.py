@@ -24,5 +24,21 @@ def get_service_status() -> dict:
     '''이 통계 서버가 정상인지 확인한다.'''
     return {"status": "ok", "service": "city-statistics", "data_mode": "가상 데이터"}
 
+@mcp.tool()
+def compare_regions(region_a: str, region_b: str) -> dict:
+    '''두 지역의 인구 수를 비교한다. 수업용 가상 데이터다.'''
+    a = REGION_STATS.get(region_a.strip())
+    b = REGION_STATS.get(region_b.strip())
+    if a is None or b is None:
+        return {"status": "empty", "message": "통계가 없는 지역이 있어요.", "source": SOURCE}
+    return {
+        "status": "success",
+        "region_a": region_a, "population_a": a["population"],
+        "region_b": region_b, "population_b": b["population"],
+        "difference": a["population"] - b["population"],
+        "data_period": a["data_period"],
+        "source": SOURCE,
+    }
+
 if __name__ == "__main__":
     mcp.run(show_banner=False)
