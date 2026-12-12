@@ -122,7 +122,7 @@ def get_library_operation(library_name: str, region: str = "") -> dict:
 
 @mcp.tool()
 def find_libraries_open_late(region: str, close_after: str = "20:00") -> dict:
-    '''지역에서 평일 마감 시각이 close_after(예: '20:00') 이후인 도서관과 평일 운영시간을 찾는다.
+    '''지역에서 평일 마감 시각이 close_after(예: '20:00') 이후인 도서관과 평일 운영시간·휴관일·좌석 수를 찾는다.
     저녁·야간 이용 가능 여부를 판단할 때 쓴다. 전체 도서관 목록이나 유형별 개수 집계는 제공하지 않는다.'''
     limit = _minutes(close_after)
     if not region.strip() or limit is None:
@@ -137,7 +137,7 @@ def find_libraries_open_late(region: str, close_after: str = "20:00") -> dict:
         close = _minutes(_field(r, "weekdayOperColseHhmm"))
         if close is not None and close >= limit:
             op = _operation(r)
-            late.append({k: op[k] for k in ("name", "type", "address", "weekday_hours", "closed_days", "data_date")})
+            late.append({k: op[k] for k in ("name", "type", "address", "weekday_hours", "closed_days", "seats", "data_date")})
     late.sort(key=lambda x: x["weekday_hours"] or "", reverse=True)
     query = {"region": region, "close_after": close_after}
     if not late:
@@ -147,4 +147,9 @@ def find_libraries_open_late(region: str, close_after: str = "20:00") -> dict:
 
 
 if __name__ == "__main__":
-    mcp.run(show_banner=False)
+    # 코랩 테스트용: MCP_HTTP_PORT가 있으면 HTTP 서버로 실행 (호라이즌은 이 부분을 쓰지 않음)
+    port = os.environ.get("MCP_HTTP_PORT")
+    if port:
+        mcp.run(transport="http", host="127.0.0.1", port=int(port), show_banner=False)
+    else:
+        mcp.run(show_banner=False)
